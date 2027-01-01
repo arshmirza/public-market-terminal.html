@@ -122,7 +122,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <div class="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-full bg-[#141718] border border-[#222628] text-[11px] font-semibold">
           <span id="live-dot" class="w-2 h-2 rounded-full bg-[#cfff04] pulse-lime"></span>
-          <span id="live-badge-text" class="text-slate-200">زنده • هر ۱ ثانیه</span>
+          <span id="live-badge-text" class="text-slate-200">داده بازار • در انتظار اتصال</span>
           <span class="text-[#3a4044]">|</span>
           <span id="last-updated" class="tabular text-[#cfff04]">--:--:--</span>
         </div>
@@ -132,12 +132,8 @@
           aria-label="انتخاب صرافی"
           class="bg-[#141718] border border-[#222628] text-slate-100 text-xs font-semibold rounded-full px-3.5 py-2 focus:outline-none focus:border-[#cfff04] transition-colors cursor-pointer"
         >
-          <option value="auto">خودکار (چند صرافی)</option>
-          <option value="binance">Binance</option>
-          <option value="bybit">Bybit</option>
-          <option value="coinbase">Coinbase</option>
-          <option value="kraken">Kraken</option>
-          <option value="sim">شبیه‌ساز آفلاین</option>
+          <option value="auto">داده واقعی (Binance با Bybit پشتیبان)</option>
+          <option value="sim">شبیه‌ساز آزمایشی (غیرواقعی)</option>
         </select>
 
         <button
@@ -204,10 +200,8 @@
       <div class="space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
           <div>
-            <div class="text-xs sm:text-sm font-extrabold text-white">پیش‌بینی زنده جهت حرکت (بالا یا پایین)</div>
-            <div id="pred-summary" class="text-[11px] text-[#a4aeb2] mt-0.5">
-              تحلیل لحظه‌ای EMA، RSI، MACD، VWAP و فشار حجم
-            </div>
+            <div class="text-xs sm:text-sm font-extrabold text-white">امتیاز جهت‌گیری بازار (غیرکالیبره)</div>
+            <div id="pred-summary" class="text-[11px] text-[#a4aeb2] mt-0.5">امتیاز داخلی اندیکاتورها؛ احتمال آماری یا تضمین پیش‌بینی نیست</div>
           </div>
           <div id="pred-badge" class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-full text-xs font-black bg-[#1c2118] text-[#cfff04] border border-[#2f3a12] shrink-0">
             در حال محاسبه...
@@ -216,8 +210,8 @@
 
         <div class="space-y-1.5">
           <div class="flex items-center justify-between text-xs font-extrabold">
-            <span class="text-[#cfff04]">احتمال بالا (صعود): <span id="pred-up-pct" class="tabular">50%</span></span>
-            <span class="text-[#ff4d4f]">احتمال پایین (نزول): <span id="pred-down-pct" class="tabular">50%</span></span>
+            <span class="text-[#cfff04]">امتیاز صعودی: <span id="pred-up-pct" class="tabular">--</span></span>
+            <span class="text-[#ff4d4f]">امتیاز نزولی: <span id="pred-down-pct" class="tabular">--</span></span></span>
           </div>
           <div class="w-full h-3.5 rounded-full bg-[#0b0d0e] border border-[#222628] overflow-hidden flex p-0.5">
             <div id="pred-up-bar" class="h-full rounded-r-full bg-[#cfff04] transition-all duration-500" style="width: 50%"></div>
@@ -443,7 +437,9 @@
     const state = {
       selectedCoinId: 'BTC',
       exchangeMode: 'auto',
-      activeSource: 'sim',
+      activeSource: null,
+      lastMarketUpdate: null,
+      marketStale: true,
       timeframe: '15m',
       candles: [],
       coinPrices: {},
@@ -508,7 +504,7 @@
       if (!bar) return;
       bar.innerHTML = COINS.map(coin => {
         const active = coin.id === state.selectedCoinId;
-        const p = state.coinPrices[coin.id] ?? coin.basePrice;
+        const p = state.coinPrices[coin.id];
         return `
           <button
             type="button"
@@ -522,7 +518,7 @@
             ${renderTokenLogo(coin, 'w-5 h-5')}
             <div class="flex flex-col items-start leading-tight">
               <span class="text-[11px] font-black">${coin.id}</span>
-              <span id="strip-price-${coin.id}" class="text-[9px] font-bold tabular ${active ? 'text-[#0b0d0e]/85' : 'text-[#7f898d]'}">${fmtPrice(p, coin.decimals)}</span>
+              <span id="strip-price-${coin.id}" class="text-[9px] font-bold tabular ${active ? 'text-[#0b0d0e]/85' : 'text-[#7f898d]'}">${Number.isFinite(p) ? fmtPrice(p, coin.decimals) : '--'}</span>
             </div>
           </button>
         `;
@@ -537,10 +533,12 @@
           state.requestToken += 1;
           const tt = document.getElementById('chart-tooltip');
           if (tt) tt.classList.add('hidden');
-          // Immediately seed realistic candles for instant zero-blank switching
-          state.candles = generateSimulatedCandles(getCoin(), state.timeframe);
+          state.candles = [];
+          state.indicators = null;
+          state.lastMarketUpdate = null;
+          state.marketStale = true;
           renderCoinBar();
-          updateDashboard();
+          setStatus('در انتظار دریافت داده واقعی...', false);
           loadData(false);
         });
       });
@@ -1087,40 +1085,53 @@
         if (isSilentTick) tickSimulationCandle(coin);
         else state.candles = generateSimulatedCandles(coin, state.timeframe);
         state.activeSource = 'sim';
-        setStatus('شبیه‌ساز آفلاین زنده', false);
+        state.lastMarketUpdate = Date.now();
+        state.marketStale = false;
+        setStatus('شبیه‌ساز آزمایشی • داده غیرواقعی', false);
         updateDashboard();
         return;
       }
 
-      const order = state.exchangeMode === 'auto'
-        ? ['binance', 'bybit', 'coinbase', 'kraken']
-        : [state.exchangeMode];
-
       state.isFetching = true;
       try {
-        for (const ex of order) {
-          try {
-            const candles = await fetchExchangeCandles(ex, coin, state.timeframe);
-            if (token !== state.requestToken) return;
-            if (candles && candles.length > 20) {
-              state.candles = candles;
-              state.activeSource = ex;
-              const names = { binance: 'Binance', bybit: 'Bybit', coinbase: 'Coinbase', kraken: 'Kraken' };
-              setStatus(`متصل به ${names[ex]}`, true);
-              updateDashboard();
-              return;
-            }
-          } catch (_) {
-            // Try next exchange silently
-          }
-        }
-
+        const apiBase = String(window.MARKET_API_BASE || '').replace(/\/$/, '');
+        const query = new URLSearchParams({
+          symbol: coin.pair,
+          interval: state.timeframe,
+          limit: '90'
+        });
+        const result = await fetchWithTimeout(apiBase + '/api/v1/market/klines?' + query.toString(), 10000);
         if (token !== state.requestToken) return;
-        if (isSilentTick) tickSimulationCandle(coin);
-        else if (!state.candles.length) state.candles = generateSimulatedCandles(coin, state.timeframe);
-        state.activeSource = 'sim';
-        setStatus('حالت زنده شبیه‌سازی‌شده', false);
+        if (!result?.ok || !Array.isArray(result.candles) || result.candles.length < 20) {
+          throw new Error('داده معتبر از سرور بازار دریافت نشد');
+        }
+        const valid = result.candles.every(c =>
+          Number.isFinite(c.time) && Number.isFinite(c.open) &&
+          Number.isFinite(c.high) && Number.isFinite(c.low) &&
+          Number.isFinite(c.close) && Number.isFinite(c.volume) &&
+          c.open > 0 && c.close > 0 && c.high >= Math.max(c.open, c.close) &&
+          c.low <= Math.min(c.open, c.close) && c.high >= c.low
+        );
+        if (!valid) throw new Error('ساختار کندل دریافتی نامعتبر است');
+        state.candles = result.candles;
+        state.activeSource = result.source;
+        state.lastMarketUpdate = Date.parse(result.receivedAt) || Date.now();
+        state.marketStale = Boolean(result.stale);
+        setStatus(state.marketStale ? ('داده قدیمی • ' + result.source) : ('داده واقعی • ' + result.source), !state.marketStale);
         updateDashboard();
+      } catch (error) {
+        if (token !== state.requestToken) return;
+        state.marketStale = true;
+        setStatus('داده بازار در دسترس نیست • بدون قیمت‌سازی', false);
+        const summary = document.getElementById('pred-summary');
+        if (summary) summary.textContent = 'اتصال به سرویس داده برقرار نشد؛ قیمت یا تحلیل قبلی ممکن است قدیمی باشد.';
+        if (!state.candles.length) {
+          state.indicators = null;
+          document.getElementById('hero-price').textContent = '--';
+          document.getElementById('target-cur-price').textContent = '--';
+          drawChart();
+        }
+        console.warn('Market data unavailable:', error?.message || error);
       } finally {
         state.isFetching = false;
       }
@@ -1130,7 +1141,7 @@
       if (state.timerId) clearInterval(state.timerId);
       state.timerId = setInterval(() => {
         if (state.autoRefresh) loadData(true);
-      }, 1000);
+      }, 5000);
     }
 
     // ==================== INIT ====================
@@ -1143,11 +1154,9 @@
       const liveBadgeText = document.getElementById('live-badge-text');
       const canvas = document.getElementById('crypto-chart');
 
-      // 1. INSTANT ZERO-BLANK RENDER WITH REALISTIC SIMULATED DATA
-      state.candles = generateSimulatedCandles(getCoin(), state.timeframe);
+      // Never seed live mode with generated candles or placeholder prices.
       renderCoinBar();
-      setStatus('حالت زنده شبیه‌سازی‌شده', true);
-      updateDashboard();
+      setStatus('در انتظار داده واقعی از سرور...', false);
 
       // 2. Wire events
       exSelect.addEventListener('change', (e) => {
@@ -1163,7 +1172,7 @@
         if (state.autoRefresh) {
           toggleBtn.textContent = 'توقف زنده';
           toggleBtn.className = 'px-4 py-2 rounded-full bg-[#cfff04] text-[#0b0d0e] text-xs font-extrabold hover:brightness-95 active:scale-95 transition-all cursor-pointer';
-          liveBadgeText.textContent = 'زنده • هر ۱ ثانیه';
+          liveBadgeText.textContent = 'داده بازار • به‌روزرسانی دوره‌ای';
           liveDot.className = 'w-2 h-2 rounded-full bg-[#cfff04] pulse-lime';
           liveDotM.className = 'w-2 h-2 rounded-full bg-[#cfff04] pulse-lime';
           loadData(true);
@@ -1186,8 +1195,10 @@
               active ? 'bg-[#cfff04] text-[#0b0d0e]' : 'text-[#8b9498] hover:text-white'
             }`;
           });
-          state.candles = generateSimulatedCandles(getCoin(), state.timeframe);
-          updateDashboard();
+          state.candles = [];
+          state.indicators = null;
+          state.lastMarketUpdate = null;
+          state.marketStale = true;
           loadData(false);
         });
       });
@@ -1204,7 +1215,7 @@
 
       window.addEventListener('resize', drawChart);
 
-      // 3. Kick off non-blocking background fetch + 1-second live loop
+      // 3. Fetch exchange-backed data; never simulate fallback in live mode
       loadData(false);
       startAutoRefresh();
     });
