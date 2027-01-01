@@ -1244,7 +1244,8 @@
           }
         });
         socket.addEventListener('close', () => {
-          if (state.marketSocket === socket) state.marketSocket = null;
+          if (state.marketSocket !== socket) return;
+          state.marketSocket = null;
           if (state.exchangeMode !== 'sim') {
             setStatus('WebSocket قطع شد؛ تلاش برای اتصال مجدد', false);
             state.socketRetryTimer = setTimeout(startMarketSocket, 4000);
