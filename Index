@@ -239,7 +239,7 @@
               <span id="target-cur-symbol" class="text-[10px] font-black text-slate-300">BTC/USDT</span>
             </div>
             <div class="text-xl sm:text-2xl font-black text-white tabular" id="target-cur-price">--</div>
-            <div class="text-[10px] font-semibold text-[#8b9498]">آپدیت زنده هر ۱ ثانیه</div>
+            <div class="text-[10px] font-semibold text-[#8b9498]">بر اساس آخرین داده معتبر دریافتی</div>
           </div>
 
           <!-- Bullish Target Price Card -->
@@ -452,7 +452,6 @@
       requestToken: 0
     };
 
-    COINS.forEach(c => { state.coinPrices[c.id] = c.basePrice; });
 
     function getCoin() {
       return COINS.find(c => c.id === state.selectedCoinId) || COINS[0];
@@ -486,12 +485,12 @@
     }
 
     function updateTimestamps() {
-      const nowStr = new Date().toLocaleTimeString('fa-IR', {
+      const nowStr = state.lastMarketUpdate ? new Date(state.lastMarketUpdate).toLocaleTimeString('fa-IR', {
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
         hour12: false
-      });
+      }) : '--:--:--';
       const el = document.getElementById('last-updated');
       const elM = document.getElementById('last-updated-m');
       if (el) el.textContent = nowStr;
