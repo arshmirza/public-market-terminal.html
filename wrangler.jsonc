@@ -1,12 +1,17 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "dotone-market-terminal",
+  "name": "public-market-terminal-html",
   "main": "src/worker.mjs",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/health", "/api/*"]
+    "run_worker_first": [
+      "/health",
+      "/api/*"
+    ]
   },
-  "observability": { "enabled": true }
+  "observability": {
+    "enabled": true
+  }
 }
