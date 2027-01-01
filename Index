@@ -451,6 +451,7 @@
       autoRefresh: true,
       timerId: null,
       isFetching: false,
+      pendingRefresh: false,
       requestToken: 0
     };
 
@@ -1094,7 +1095,10 @@
 
     // ==================== NON-BLOCKING DATA LOADER ====================
     async function loadData(isSilentTick = false) {
-      if (state.isFetching) return;
+      if (state.isFetching) {
+        state.pendingRefresh = true;
+        return;
+      }
 
       const coin = getCoin();
       const token = state.requestToken;
@@ -1173,6 +1177,10 @@
         console.warn('Market data unavailable:', error?.message || error);
       } finally {
         state.isFetching = false;
+        if (state.pendingRefresh) {
+          state.pendingRefresh = false;
+          loadData(false);
+        }
       }
     }
 
