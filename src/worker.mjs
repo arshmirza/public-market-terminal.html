@@ -65,6 +65,17 @@ export default {
       try { return json({ok:true,...await ticker(symbol)}); }
       catch(e) { return json({ok:false,error:"ticker_unavailable",message:"No valid live ticker provider is available.",providers:e.providers||[]},503); }
     }
+    // Serve the bundled dashboard for any request not handled by the API.
+    // The static asset binding is configured in wrangler.jsonc.
+    if (env.ASSETS) {
+      const asset = await env.ASSETS.fetch(request);
+      if (asset.status !== 404) {
+        const headers = new Headers(asset.headers);
+        headers.set("cache-control", "no-store, no-cache, must-revalidate, max-age=0");
+        headers.set("pragma", "no-cache");
+        return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers });
+      }
+    }
     return json({error:"not_found"},404);
   }
 };
