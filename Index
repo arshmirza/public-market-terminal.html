@@ -1210,7 +1210,7 @@
             else setStatus('داده لحظه‌ای • Binance WebSocket', true);
             return;
           }
-          if (message.type === 'candle' && message.symbol === getCoin().pair && message.interval === state.timeframe && message.candle) {
+          if (state.exchangeMode !== 'sim' && message.type === 'candle' && message.symbol === getCoin().pair && message.interval === state.timeframe && message.candle) {
             const incoming = message.candle;
             const last = state.candles[state.candles.length - 1];
             if (last && last.time === incoming.time) state.candles[state.candles.length - 1] = { ...last, ...incoming };
@@ -1222,7 +1222,7 @@
             updateDashboard();
             return;
           }
-          if (message.type === 'ticker' && message.symbol === getCoin().pair) {
+          if (state.exchangeMode !== 'sim' && message.type === 'ticker' && message.symbol === getCoin().pair) {
             state.quote = message;
             const q = document.getElementById('quote-line');
             if (q) q.textContent = 'Bid ' + fmtPrice(message.bid) + ' · Ask ' + fmtPrice(message.ask) + ' · Spread ' + fmtPrice(message.spread);
@@ -1273,6 +1273,13 @@
           state.coinPrices = {};
           resetMarketDisplay();
           renderCoinBar();
+        }
+        if (state.exchangeMode === 'sim') {
+          if (state.marketSocket) state.marketSocket.close();
+        } else if (!state.marketSocket) {
+          startMarketSocket();
+        } else {
+          subscribeMarketSocket();
         }
         loadData(false);
       });
@@ -1325,8 +1332,9 @@
 
       window.addEventListener('resize', drawChart);
 
-      // 3. Fetch exchange-backed data; never simulate fallback in live mode
+      // 3. Bootstrap with REST, then consume live WebSocket updates
       loadData(false);
+      startMarketSocket();
       startAutoRefresh();
     });
   </script>
