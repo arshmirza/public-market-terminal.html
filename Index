@@ -1165,6 +1165,9 @@
       } catch (error) {
         if (token !== state.requestToken) return;
         state.marketStale = true;
+        state.quote = null;
+        const quoteLine = document.getElementById('quote-line');
+        if (quoteLine) quoteLine.textContent = 'Bid/Ask در دسترس نیست';
         setStatus('داده بازار در دسترس نیست • بدون قیمت‌سازی', false);
         const summary = document.getElementById('pred-summary');
         if (summary) summary.textContent = 'اتصال به سرویس داده برقرار نشد؛ قیمت یا تحلیل قبلی ممکن است قدیمی باشد.';
