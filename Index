@@ -141,7 +141,7 @@
           type="button"
           class="px-4 py-2 rounded-full bg-[#cfff04] text-[#0b0d0e] text-xs font-extrabold hover:brightness-95 active:scale-95 transition-all cursor-pointer"
         >
-          توقف زنده
+          توقف به‌روزرسانی
         </button>
       </div>
     </header>
@@ -779,7 +779,7 @@
       const heroLogo = document.getElementById('hero-coin-logo');
       if (heroLogo) heroLogo.innerHTML = renderTokenLogo(coin, 'w-6 h-6');
 
-      document.getElementById('hero-pair-label').textContent = `قیمت لحظه‌ای ${coin.name} (${coin.id}/USDT)`;
+      document.getElementById('hero-pair-label').textContent = `قیمت بازار ${coin.name} (${coin.id}/USDT)`;
       document.getElementById('chart-title').textContent = `${coin.id}/USDT • ${state.timeframe}`;
       document.getElementById('hero-price').textContent = fmtPrice(last.close, coin.decimals);
 
@@ -1219,12 +1219,12 @@
         if (state.autoRefresh) {
           toggleBtn.textContent = 'توقف زنده';
           toggleBtn.className = 'px-4 py-2 rounded-full bg-[#cfff04] text-[#0b0d0e] text-xs font-extrabold hover:brightness-95 active:scale-95 transition-all cursor-pointer';
-          liveBadgeText.textContent = 'داده بازار • به‌روزرسانی دوره‌ای';
+          liveBadgeText.textContent = 'REST • نوسازی هر ۵ ثانیه';
           liveDot.className = 'w-2 h-2 rounded-full bg-[#cfff04] pulse-lime';
           liveDotM.className = 'w-2 h-2 rounded-full bg-[#cfff04] pulse-lime';
           loadData(true);
         } else {
-          toggleBtn.textContent = 'شروع زنده';
+          toggleBtn.textContent = 'شروع به‌روزرسانی';
           toggleBtn.className = 'px-4 py-2 rounded-full bg-[#2c1517] border border-[#ff4d4f]/50 text-[#ff4d4f] text-xs font-extrabold hover:brightness-110 active:scale-95 transition-all cursor-pointer';
           liveBadgeText.textContent = 'متوقف‌شده';
           liveDot.className = 'w-2 h-2 rounded-full bg-[#ff4d4f]';
