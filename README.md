@@ -27,7 +27,7 @@ Open `http://localhost:8787`.
 
 The dashboard calls the same-origin API by default. If hosting the static frontend separately, set `window.MARKET_API_BASE` before the dashboard script to the public HTTPS URL of the backend. Do not place credentials in this variable.
 
-## Deploy with Render (prepared, not yet deployed)
+## Deploy with Cloudflare Workers (preview branch)\n\nThe `market-terminal/cloudflare-workers-preview` branch includes a Cloudflare Worker API (`src/worker.mjs`), `wrangler.jsonc`, and a preserved dashboard copy at `public/index.html`. The Worker provides live Binance Spot REST data with Bybit REST fallback. The browser connects directly to Binance Spot WebSocket for live candles and best bid/ask; this avoids requiring a permanently running Node server or a WebSocket proxy.\n\nTo deploy, connect this GitHub repository in Cloudflare Workers & Pages, select branch `market-terminal/cloudflare-workers-preview`, and use the repository root with deploy command `npx wrangler deploy`. No exchange API keys or secrets are required. The deployed service must be checked at `/health` and the dashboard itself before it is considered live.\n\nThe existing Node backend and `Index` file are retained; the Cloudflare dashboard copy is additive. `main` is not changed.\n\n## Deploy with Render (prepared, not yet deployed)
 
 The repository includes a Render Blueprint (`render.yaml`) for a Node web service. To publish it, sign in to Render, create a new Blueprint from this repository and select the `market-terminal/phase-1-audit` branch. Render will provision the service from the blueprint; no exchange API key is needed. The service is not deployed by this repository change alone, and `main` remains untouched.
 
