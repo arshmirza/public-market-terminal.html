@@ -6,7 +6,8 @@ A responsive crypto market dashboard with a server-side public market-data gatew
 
 - Existing dashboard retained; generated prices are no longer used as a fallback in live mode.
 - Node.js 20+ backend with `/health`, system status, market candles and best bid/ask endpoints.
-- Public REST data adapters: Binance Spot with Bybit Spot fallback.\n- Binance Spot WebSocket stream for live kline and best bid/ask updates, with automatic reconnect and REST bootstrap/fallback in the dashboard.
+- Public REST data adapters: Binance Spot with Bybit Spot fallback.
+- Binance Spot WebSocket stream for live kline and best bid/ask updates, with automatic reconnect and REST bootstrap/fallback in the dashboard.
 - Candle input validation, provider timeouts, source attribution and stale-data flag.
 - Explicitly labelled offline simulator is available only when manually selected.
 - Trading is paper-only. No live order endpoint exists; `LIVE_ORDER_EXECUTION` must remain false.
@@ -14,7 +15,7 @@ A responsive crypto market dashboard with a server-side public market-data gatew
 
 ## Run locally
 
-Requirements: Node.js 20 or newer.
+Requirements: Node.js 22.9 or newer.
 
 ```bash
 cp .env.example .env
@@ -25,6 +26,10 @@ npm start
 Open `http://localhost:8787`.
 
 The dashboard calls the same-origin API by default. If hosting the static frontend separately, set `window.MARKET_API_BASE` before the dashboard script to the public HTTPS URL of the backend. Do not place credentials in this variable.
+
+## Deploy with Render (prepared, not yet deployed)
+
+The repository includes a Render Blueprint (`render.yaml`) for a Node web service. To publish it, sign in to Render, create a new Blueprint from this repository and select the `market-terminal/phase-1-audit` branch. Render will provision the service from the blueprint; no exchange API key is needed. The service is not deployed by this repository change alone, and `main` remains untouched.
 
 ## Environment
 
@@ -41,7 +46,8 @@ Public spot market data does not require exchange API keys. Do not add exchange 
 - `GET /health` — process health and paper-only flag.
 - `GET /api/v1/system/status` — service mode and initial data-health state.
 - `GET /api/v1/market/klines?symbol=BTCUSDT&interval=15m&limit=90` — normalized OHLCV candles, provider, received timestamp and staleness flag.
-- `GET /api/v1/market/ticker?symbol=BTCUSDT` — best bid/ask and quantities.\n- `WS /ws/market` — send `{"type":"subscribe","symbol":"BTCUSDT","interval":"1m"}` to receive `candle`, `ticker` and `stream-status` events.
+- `GET /api/v1/market/ticker?symbol=BTCUSDT` — best bid/ask and quantities.
+- `WS /ws/market` — send `{"type":"subscribe","symbol":"BTCUSDT","interval":"1m"}` to receive `candle`, `ticker` and `stream-status` events.
 
 The candles endpoint tries Binance Spot first and Bybit Spot second. If neither returns valid data, it responds with HTTP 503; it never substitutes generated prices.
 
