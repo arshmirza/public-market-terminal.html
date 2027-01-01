@@ -32,6 +32,13 @@ const html = (res, status, body) => {
 export function createApp(config = loadConfig(), dependencies = {}) {
   const getCandles = dependencies.fetchCandles ?? fetchCandles;
   const getTicker = dependencies.fetchTicker ?? fetchTicker;
+  const marketHealth = {
+    status: "awaiting-request",
+    source: null,
+    lastUpdate: null,
+    stale: true,
+    lastError: null
+  };
 
   return createServer(async (req, res) => {
     if (req.method === "OPTIONS") {
@@ -68,12 +75,7 @@ export function createApp(config = loadConfig(), dependencies = {}) {
         mode: config.marketDataMode,
         tradingMode: "paper-only",
         liveOrderExecution: false,
-        marketData: {
-          status: "awaiting-request",
-          source: null,
-          lastUpdate: null,
-          stale: true
-        }
+        marketData: { ...marketHealth }
       });
     }
 
@@ -84,8 +86,16 @@ export function createApp(config = loadConfig(), dependencies = {}) {
           interval: url.searchParams.get("interval") ?? "15m",
           limit: Number(url.searchParams.get("limit") ?? 90)
         });
+        marketHealth.status = result.stale ? "stale" : "connected";
+        marketHealth.source = result.source ?? null;
+        marketHealth.lastUpdate = result.receivedAt ?? new Date().toISOString();
+        marketHealth.stale = Boolean(result.stale);
+        marketHealth.lastError = null;
         return json(res, 200, { ok:true, ...result });
       } catch (error) {
+        marketHealth.status = "unavailable";
+        marketHealth.stale = true;
+        marketHealth.lastError = "provider_unavailable";
         return json(res, 503, {
           ok:false,
           error:"market_data_unavailable",
