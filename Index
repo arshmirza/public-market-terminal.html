@@ -167,6 +167,7 @@
             <span id="hero-price" class="text-3xl sm:text-5xl font-black tracking-tight text-white tabular">--</span>
             <span class="text-sm sm:text-base font-extrabold text-[#cfff04]">USDT</span>
           </div>
+          <div id="quote-line" class="text-[10px] text-[#8b9498] tabular" dir="ltr">Bid -- · Ask -- · Spread --</div>
         </div>
 
         <button
@@ -440,6 +441,7 @@
       activeSource: null,
       lastMarketUpdate: null,
       marketStale: true,
+      quote: null,
       timeframe: '15m',
       candles: [],
       coinPrices: {},
@@ -489,6 +491,9 @@
       state.indicators = null;
       state.lastMarketUpdate = null;
       state.marketStale = true;
+      state.quote = null;
+      const quoteLine = document.getElementById('quote-line');
+      if (quoteLine) quoteLine.textContent = 'Bid -- · Ask -- · Spread --';
       ['hero-price', 'target-cur-price', 'target-bull-price', 'target-bear-price'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.textContent = '--';
@@ -1100,6 +1105,9 @@
         state.activeSource = 'sim';
         state.lastMarketUpdate = Date.now();
         state.marketStale = false;
+        state.quote = null;
+        const quoteLine = document.getElementById('quote-line');
+        if (quoteLine) quoteLine.textContent = 'شبیه‌ساز آزمایشی • بدون Bid/Ask واقعی';
         setStatus('شبیه‌ساز آزمایشی • داده غیرواقعی', false);
         updateDashboard();
         return;
@@ -1130,6 +1138,23 @@
         state.activeSource = result.source;
         state.lastMarketUpdate = Date.parse(result.receivedAt) || Date.now();
         state.marketStale = Boolean(result.stale);
+        try {
+          const tickerQuery = new URLSearchParams({ symbol: coin.pair });
+          const ticker = await fetchWithTimeout(apiBase + '/api/v1/market/ticker?' + tickerQuery.toString(), 7000);
+          if (ticker?.ok && Number.isFinite(ticker.bid) && Number.isFinite(ticker.ask) && ticker.ask >= ticker.bid) {
+            state.quote = ticker;
+          } else {
+            state.quote = null;
+          }
+        } catch (_) {
+          state.quote = null;
+        }
+        const quoteLine = document.getElementById('quote-line');
+        if (quoteLine) {
+          quoteLine.textContent = state.quote
+            ? 'Bid ' + fmtPrice(state.quote.bid, coin.decimals) + ' · Ask ' + fmtPrice(state.quote.ask, coin.decimals) + ' · Spread ' + fmtPrice(state.quote.spread, coin.decimals)
+            : 'Bid/Ask در دسترس نیست';
+        }
         setStatus(state.marketStale ? ('داده قدیمی • ' + result.source) : ('داده واقعی • ' + result.source), !state.marketStale);
         updateDashboard();
       } catch (error) {
