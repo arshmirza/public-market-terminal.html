@@ -484,6 +484,23 @@
       if (dot) dot.className = `w-1.5 h-1.5 rounded-full ${isLive ? 'bg-[#cfff04]' : 'bg-amber-400'}`;
     }
 
+    function resetMarketDisplay() {
+      state.candles = [];
+      state.indicators = null;
+      state.lastMarketUpdate = null;
+      state.marketStale = true;
+      ['hero-price', 'target-cur-price', 'target-bull-price', 'target-bear-price'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = '--';
+      });
+      const canvas = document.getElementById('crypto-chart');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      updateTimestamps();
+    }
+
     function updateTimestamps() {
       const nowStr = state.lastMarketUpdate ? new Date(state.lastMarketUpdate).toLocaleTimeString('fa-IR', {
         hour: '2-digit',
@@ -532,10 +549,7 @@
           state.requestToken += 1;
           const tt = document.getElementById('chart-tooltip');
           if (tt) tt.classList.add('hidden');
-          state.candles = [];
-          state.indicators = null;
-          state.lastMarketUpdate = null;
-          state.marketStale = true;
+          resetMarketDisplay();
           renderCoinBar();
           setStatus('در انتظار دریافت داده واقعی...', false);
           loadData(false);
@@ -825,11 +839,11 @@
       }
 
       // Current & Predicted Target Prices (ATR + Trend-Weighted)
-      const atrBase = ind.atr > 0 ? ind.atr : last.close * 0.008;
+      const atrBase = ind.atr;
       const bullWeight = 0.85 + (upPct / 100) * 1.45;
       const bearWeight = 0.85 + (downPct / 100) * 1.45;
       const bullTarget = last.close + atrBase * bullWeight;
-      const bearTarget = Math.max(coin.basePrice * 0.1, last.close - atrBase * bearWeight);
+      const bearTarget = Math.max(Number.MIN_VALUE, last.close - atrBase * bearWeight);
       const bullDiffPct = ((bullTarget - last.close) / last.close) * 100;
       const bearDiffPct = ((bearTarget - last.close) / last.close) * 100;
 
@@ -951,7 +965,7 @@
       const ind = state.indicators;
       const minP = Math.min(...candles.map(c => c.low), ...ind.ema21) * 0.9988;
       const maxP = Math.max(...candles.map(c => c.high), ...ind.ema21) * 1.0012;
-      const range = Math.max(coin.basePrice * 0.0005, maxP - minP);
+      const range = Math.max(candles[candles.length - 1].close * 0.0005, maxP - minP);
 
       const xFor = idx => pad.left + ((idx + 0.5) / candles.length) * plotW;
       const yFor = price => pad.top + ((maxP - price) / range) * plotH;
@@ -1161,6 +1175,7 @@
       exSelect.addEventListener('change', (e) => {
         state.exchangeMode = e.target.value;
         state.requestToken += 1;
+        if (state.exchangeMode !== 'sim') resetMarketDisplay();
         loadData(false);
       });
 
@@ -1194,10 +1209,7 @@
               active ? 'bg-[#cfff04] text-[#0b0d0e]' : 'text-[#8b9498] hover:text-white'
             }`;
           });
-          state.candles = [];
-          state.indicators = null;
-          state.lastMarketUpdate = null;
-          state.marketStale = true;
+          resetMarketDisplay();
           loadData(false);
         });
       });
