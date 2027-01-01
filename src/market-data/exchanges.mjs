@@ -167,10 +167,10 @@ export async function fetchTicker({ symbol, fetchImpl = fetch, timeoutMs = 5000 
 }
 
 function intervalMs(interval) {
-  const match = /^(\\d+)([mhdw])$/.exec(interval);
+  const match = /^(\\d+)([mhdwM])$/.exec(interval);
   if (!match) return 60_000;
   const n = Number(match[1]);
-  return n * ({ m:60_000, h:3_600_000, d:86_400_000, w:604_800_000 }[match[2]]);
+  return n * ({ m:60_000, h:3_600_000, d:86_400_000, w:604_800_000, M:2_592_000_000 }[match[2]]);
 }
 
 export const marketValidation = Object.freeze({ validSymbol, normalizeBinanceKlines, normalizeBybitKlines });
