@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: public-market-terminal
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev --no-audit --no-fund
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: LIVE_ORDER_EXECUTION
+        value: "false"
+      - key: MARKET_DATA_MODE
+        value: exchange-only

@@ -122,7 +122,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <div class="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-full bg-[#141718] border border-[#222628] text-[11px] font-semibold">
           <span id="live-dot" class="w-2 h-2 rounded-full bg-[#cfff04] pulse-lime"></span>
-          <span id="live-badge-text" class="text-slate-200">زنده • هر ۱ ثانیه</span>
+          <span id="live-badge-text" class="text-slate-200">داده بازار • در انتظار اتصال</span>
           <span class="text-[#3a4044]">|</span>
           <span id="last-updated" class="tabular text-[#cfff04]">--:--:--</span>
         </div>
@@ -132,12 +132,8 @@
           aria-label="انتخاب صرافی"
           class="bg-[#141718] border border-[#222628] text-slate-100 text-xs font-semibold rounded-full px-3.5 py-2 focus:outline-none focus:border-[#cfff04] transition-colors cursor-pointer"
         >
-          <option value="auto">خودکار (چند صرافی)</option>
-          <option value="binance">Binance</option>
-          <option value="bybit">Bybit</option>
-          <option value="coinbase">Coinbase</option>
-          <option value="kraken">Kraken</option>
-          <option value="sim">شبیه‌ساز آفلاین</option>
+          <option value="auto">داده واقعی (Binance با Bybit پشتیبان)</option>
+          <option value="sim">شبیه‌ساز آزمایشی (غیرواقعی)</option>
         </select>
 
         <button
@@ -145,7 +141,7 @@
           type="button"
           class="px-4 py-2 rounded-full bg-[#cfff04] text-[#0b0d0e] text-xs font-extrabold hover:brightness-95 active:scale-95 transition-all cursor-pointer"
         >
-          توقف زنده
+          توقف به‌روزرسانی
         </button>
       </div>
     </header>
@@ -171,6 +167,7 @@
             <span id="hero-price" class="text-3xl sm:text-5xl font-black tracking-tight text-white tabular">--</span>
             <span class="text-sm sm:text-base font-extrabold text-[#cfff04]">USDT</span>
           </div>
+          <div id="quote-line" class="text-[10px] text-[#8b9498] tabular" dir="ltr">Bid -- · Ask -- · Spread --</div>
         </div>
 
         <button
@@ -204,10 +201,8 @@
       <div class="space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
           <div>
-            <div class="text-xs sm:text-sm font-extrabold text-white">پیش‌بینی زنده جهت حرکت (بالا یا پایین)</div>
-            <div id="pred-summary" class="text-[11px] text-[#a4aeb2] mt-0.5">
-              تحلیل لحظه‌ای EMA، RSI، MACD، VWAP و فشار حجم
-            </div>
+            <div class="text-xs sm:text-sm font-extrabold text-white">امتیاز جهت‌گیری بازار (غیرکالیبره)</div>
+            <div id="pred-summary" class="text-[11px] text-[#a4aeb2] mt-0.5">امتیاز داخلی اندیکاتورها؛ احتمال آماری یا تضمین پیش‌بینی نیست</div>
           </div>
           <div id="pred-badge" class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-full text-xs font-black bg-[#1c2118] text-[#cfff04] border border-[#2f3a12] shrink-0">
             در حال محاسبه...
@@ -216,8 +211,8 @@
 
         <div class="space-y-1.5">
           <div class="flex items-center justify-between text-xs font-extrabold">
-            <span class="text-[#cfff04]">احتمال بالا (صعود): <span id="pred-up-pct" class="tabular">50%</span></span>
-            <span class="text-[#ff4d4f]">احتمال پایین (نزول): <span id="pred-down-pct" class="tabular">50%</span></span>
+            <span class="text-[#cfff04]">امتیاز صعودی: <span id="pred-up-pct" class="tabular">--</span></span>
+            <span class="text-[#ff4d4f]">امتیاز نزولی: <span id="pred-down-pct" class="tabular">--</span></span></span>
           </div>
           <div class="w-full h-3.5 rounded-full bg-[#0b0d0e] border border-[#222628] overflow-hidden flex p-0.5">
             <div id="pred-up-bar" class="h-full rounded-r-full bg-[#cfff04] transition-all duration-500" style="width: 50%"></div>
@@ -231,7 +226,7 @@
       <!-- ==================== 4.5. CURRENT & PREDICTED TARGET PRICES ==================== -->
       <div class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="text-xs sm:text-sm font-extrabold text-white">قیمت فعلی و قیمت‌های پیش‌بینی‌شده (Target Prices)</div>
+          <div class="text-xs sm:text-sm font-extrabold text-white">قیمت فعلی و سناریوهای قیمتی مبتنی بر ATR</div>
           <span id="target-tf-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#141718] border border-[#2f3a12] text-[#cfff04]">
             بازه پیش‌بینی: تایم‌فریم 15m
           </span>
@@ -245,27 +240,27 @@
               <span id="target-cur-symbol" class="text-[10px] font-black text-slate-300">BTC/USDT</span>
             </div>
             <div class="text-xl sm:text-2xl font-black text-white tabular" id="target-cur-price">--</div>
-            <div class="text-[10px] font-semibold text-[#8b9498]">آپدیت زنده هر ۱ ثانیه</div>
+            <div class="text-[10px] font-semibold text-[#8b9498]">بر اساس آخرین داده معتبر دریافتی</div>
           </div>
 
           <!-- Bullish Target Price Card -->
           <div class="rounded-2xl bg-[#10180c]/90 border border-[#2f3a12] p-3.5 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-extrabold text-[#cfff04]">پیش‌بینی صعودی (بالا)</span>
+              <span class="text-[11px] font-extrabold text-[#cfff04]">سناریوی صعودی ATR</span>
               <span id="target-bull-pct" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#1e2514] text-[#cfff04] tabular">+0.00%</span>
             </div>
             <div class="text-xl sm:text-2xl font-black text-[#cfff04] tabular" id="target-bull-price">--</div>
-            <div class="text-[10px] font-semibold text-[#9fb356]">تارگت صعودی مبتنی بر ATR و روند</div>
+            <div class="text-[10px] font-semibold text-[#9fb356]">سناریوی محاسباتی ATR؛ غیرکالیبره</div>
           </div>
 
           <!-- Bearish Target Price Card -->
           <div class="rounded-2xl bg-[#1c1012]/90 border border-[#3d1c20] p-3.5 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-extrabold text-[#ff4d4f]">پیش‌بینی نزولی (پایین)</span>
+              <span class="text-[11px] font-extrabold text-[#ff4d4f]">سناریوی نزولی ATR</span>
               <span id="target-bear-pct" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#2c1517] text-[#ff4d4f] tabular">-0.00%</span>
             </div>
             <div class="text-xl sm:text-2xl font-black text-[#ff4d4f] tabular" id="target-bear-price">--</div>
-            <div class="text-[10px] font-semibold text-[#c9797a]">تارگت نزولی مبتنی بر ATR و فشار فروش</div>
+            <div class="text-[10px] font-semibold text-[#c9797a]">سناریوی محاسباتی ATR؛ غیرکالیبره</div>
           </div>
         </div>
       </div>
@@ -403,7 +398,7 @@
 
     <!-- Footer Disclaimer -->
     <footer class="text-center text-[11px] text-[#666e72] pb-2">
-      تحلیل‌ها و درصدهای نمایش‌داده‌شده به‌صورت آماری و آموزشی محاسبه می‌شوند و توصیه قطعی مالی نیستند.
+      امتیازها شاخص‌های داخلی اندیکاتوری‌اند و احتمال آماری کالیبره‌شده یا توصیه قطعی مالی نیستند.
     </footer>
   </div>
 
@@ -443,7 +438,10 @@
     const state = {
       selectedCoinId: 'BTC',
       exchangeMode: 'auto',
-      activeSource: 'sim',
+      activeSource: null,
+      lastMarketUpdate: null,
+      marketStale: true,
+      quote: null,
       timeframe: '15m',
       candles: [],
       coinPrices: {},
@@ -453,10 +451,12 @@
       autoRefresh: true,
       timerId: null,
       isFetching: false,
-      requestToken: 0
+      pendingRefresh: false,
+      requestToken: 0,
+      marketSocket: null,
+      socketRetryTimer: null
     };
 
-    COINS.forEach(c => { state.coinPrices[c.id] = c.basePrice; });
 
     function getCoin() {
       return COINS.find(c => c.id === state.selectedCoinId) || COINS[0];
@@ -489,13 +489,33 @@
       if (dot) dot.className = `w-1.5 h-1.5 rounded-full ${isLive ? 'bg-[#cfff04]' : 'bg-amber-400'}`;
     }
 
+    function resetMarketDisplay() {
+      state.candles = [];
+      state.indicators = null;
+      state.lastMarketUpdate = null;
+      state.marketStale = true;
+      state.quote = null;
+      const quoteLine = document.getElementById('quote-line');
+      if (quoteLine) quoteLine.textContent = 'Bid -- · Ask -- · Spread --';
+      ['hero-price', 'target-cur-price', 'target-bull-price', 'target-bear-price'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = '--';
+      });
+      const canvas = document.getElementById('crypto-chart');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      updateTimestamps();
+    }
+
     function updateTimestamps() {
-      const nowStr = new Date().toLocaleTimeString('fa-IR', {
+      const nowStr = state.lastMarketUpdate ? new Date(state.lastMarketUpdate).toLocaleTimeString('fa-IR', {
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
         hour12: false
-      });
+      }) : '--:--:--';
       const el = document.getElementById('last-updated');
       const elM = document.getElementById('last-updated-m');
       if (el) el.textContent = nowStr;
@@ -508,7 +528,7 @@
       if (!bar) return;
       bar.innerHTML = COINS.map(coin => {
         const active = coin.id === state.selectedCoinId;
-        const p = state.coinPrices[coin.id] ?? coin.basePrice;
+        const p = state.coinPrices[coin.id];
         return `
           <button
             type="button"
@@ -522,7 +542,7 @@
             ${renderTokenLogo(coin, 'w-5 h-5')}
             <div class="flex flex-col items-start leading-tight">
               <span class="text-[11px] font-black">${coin.id}</span>
-              <span id="strip-price-${coin.id}" class="text-[9px] font-bold tabular ${active ? 'text-[#0b0d0e]/85' : 'text-[#7f898d]'}">${fmtPrice(p, coin.decimals)}</span>
+              <span id="strip-price-${coin.id}" class="text-[9px] font-bold tabular ${active ? 'text-[#0b0d0e]/85' : 'text-[#7f898d]'}">${Number.isFinite(p) ? fmtPrice(p, coin.decimals) : '--'}</span>
             </div>
           </button>
         `;
@@ -537,10 +557,9 @@
           state.requestToken += 1;
           const tt = document.getElementById('chart-tooltip');
           if (tt) tt.classList.add('hidden');
-          // Immediately seed realistic candles for instant zero-blank switching
-          state.candles = generateSimulatedCandles(getCoin(), state.timeframe);
+          resetMarketDisplay();
           renderCoinBar();
-          updateDashboard();
+          setStatus('در انتظار دریافت داده واقعی...', false);
           loadData(false);
         });
       });
@@ -583,15 +602,7 @@
       last.volume += Math.random() * 18;
       state.coinPrices[coin.id] = last.close;
 
-      // Subtle live drift on other strip prices
-      COINS.forEach(c => {
-        if (c.id !== coin.id) {
-          const cur = state.coinPrices[c.id] || c.basePrice;
-          state.coinPrices[c.id] = Math.max(c.basePrice * 0.5, cur + (Math.random() - 0.495) * (cur * 0.0005));
-          const el = document.getElementById(`strip-price-${c.id}`);
-          if (el) el.textContent = fmtPrice(state.coinPrices[c.id], c.decimals);
-        }
-      });
+      // Other assets are not simulated; their strip prices remain unavailable.
     }
 
     // ==================== MULTI-EXCHANGE API FETCH ====================
@@ -770,7 +781,7 @@
       const heroLogo = document.getElementById('hero-coin-logo');
       if (heroLogo) heroLogo.innerHTML = renderTokenLogo(coin, 'w-6 h-6');
 
-      document.getElementById('hero-pair-label').textContent = `قیمت لحظه‌ای ${coin.name} (${coin.id}/USDT)`;
+      document.getElementById('hero-pair-label').textContent = `قیمت بازار ${coin.name} (${coin.id}/USDT)`;
       document.getElementById('chart-title').textContent = `${coin.id}/USDT • ${state.timeframe}`;
       document.getElementById('hero-price').textContent = fmtPrice(last.close, coin.decimals);
 
@@ -817,10 +828,10 @@
 
       const badge = document.getElementById('pred-badge');
       if (upPct >= 58) {
-        badge.textContent = `احتمال بالا رفتن ▲ ${upPct}%`;
+        badge.textContent = `امتیاز جهت صعود ▲ ${upPct}%`;
         badge.className = 'inline-flex items-center justify-center px-3.5 py-1.5 rounded-full text-xs font-black bg-[#cfff04] text-[#0b0d0e] shrink-0';
       } else if (downPct >= 58) {
-        badge.textContent = `احتمال پایین آمدن ▼ ${downPct}%`;
+        badge.textContent = `امتیاز جهت نزول ▼ ${downPct}%`;
         badge.className = 'inline-flex items-center justify-center px-3.5 py-1.5 rounded-full text-xs font-black bg-[#ff4d4f] text-white shrink-0';
       } else {
         badge.textContent = 'متعادل / رنج ◄►';
@@ -828,11 +839,11 @@
       }
 
       // Current & Predicted Target Prices (ATR + Trend-Weighted)
-      const atrBase = ind.atr > 0 ? ind.atr : last.close * 0.008;
+      const atrBase = ind.atr;
       const bullWeight = 0.85 + (upPct / 100) * 1.45;
       const bearWeight = 0.85 + (downPct / 100) * 1.45;
       const bullTarget = last.close + atrBase * bullWeight;
-      const bearTarget = Math.max(coin.basePrice * 0.1, last.close - atrBase * bearWeight);
+      const bearTarget = Math.max(Number.MIN_VALUE, last.close - atrBase * bearWeight);
       const bullDiffPct = ((bullTarget - last.close) / last.close) * 100;
       const bearDiffPct = ((bearTarget - last.close) / last.close) * 100;
 
@@ -954,7 +965,7 @@
       const ind = state.indicators;
       const minP = Math.min(...candles.map(c => c.low), ...ind.ema21) * 0.9988;
       const maxP = Math.max(...candles.map(c => c.high), ...ind.ema21) * 1.0012;
-      const range = Math.max(coin.basePrice * 0.0005, maxP - minP);
+      const range = Math.max(candles[candles.length - 1].close * 0.0005, maxP - minP);
 
       const xFor = idx => pad.left + ((idx + 0.5) / candles.length) * plotW;
       const yFor = price => pad.top + ((maxP - price) / range) * plotH;
@@ -1078,7 +1089,10 @@
 
     // ==================== NON-BLOCKING DATA LOADER ====================
     async function loadData(isSilentTick = false) {
-      if (state.isFetching) return;
+      if (state.isFetching) {
+        state.pendingRefresh = true;
+        return;
+      }
 
       const coin = getCoin();
       const token = state.requestToken;
@@ -1087,42 +1101,146 @@
         if (isSilentTick) tickSimulationCandle(coin);
         else state.candles = generateSimulatedCandles(coin, state.timeframe);
         state.activeSource = 'sim';
-        setStatus('شبیه‌ساز آفلاین زنده', false);
+        state.lastMarketUpdate = Date.now();
+        state.marketStale = false;
+        state.quote = null;
+        const quoteLine = document.getElementById('quote-line');
+        if (quoteLine) quoteLine.textContent = 'شبیه‌ساز آزمایشی • بدون Bid/Ask واقعی';
+        setStatus('شبیه‌ساز آزمایشی • داده غیرواقعی', false);
         updateDashboard();
         return;
       }
 
-      const order = state.exchangeMode === 'auto'
-        ? ['binance', 'bybit', 'coinbase', 'kraken']
-        : [state.exchangeMode];
-
       state.isFetching = true;
       try {
-        for (const ex of order) {
-          try {
-            const candles = await fetchExchangeCandles(ex, coin, state.timeframe);
-            if (token !== state.requestToken) return;
-            if (candles && candles.length > 20) {
-              state.candles = candles;
-              state.activeSource = ex;
-              const names = { binance: 'Binance', bybit: 'Bybit', coinbase: 'Coinbase', kraken: 'Kraken' };
-              setStatus(`متصل به ${names[ex]}`, true);
-              updateDashboard();
-              return;
-            }
-          } catch (_) {
-            // Try next exchange silently
-          }
-        }
-
+        const apiBase = String(window.MARKET_API_BASE || '').replace(/\/$/, '');
+        const query = new URLSearchParams({
+          symbol: coin.pair,
+          interval: state.timeframe,
+          limit: '90'
+        });
+        const result = await fetchWithTimeout(apiBase + '/api/v1/market/klines?' + query.toString(), 10000);
         if (token !== state.requestToken) return;
-        if (isSilentTick) tickSimulationCandle(coin);
-        else if (!state.candles.length) state.candles = generateSimulatedCandles(coin, state.timeframe);
-        state.activeSource = 'sim';
-        setStatus('حالت زنده شبیه‌سازی‌شده', false);
+        if (!result?.ok || !Array.isArray(result.candles) || result.candles.length < 20) {
+          throw new Error('داده معتبر از سرور بازار دریافت نشد');
+        }
+        const valid = result.candles.every(c =>
+          Number.isFinite(c.time) && Number.isFinite(c.open) &&
+          Number.isFinite(c.high) && Number.isFinite(c.low) &&
+          Number.isFinite(c.close) && Number.isFinite(c.volume) &&
+          c.open > 0 && c.close > 0 && c.high >= Math.max(c.open, c.close) &&
+          c.low <= Math.min(c.open, c.close) && c.high >= c.low
+        );
+        if (!valid) throw new Error('ساختار کندل دریافتی نامعتبر است');
+        state.candles = result.candles;
+        state.activeSource = result.source;
+        state.lastMarketUpdate = Date.parse(result.receivedAt) || Date.now();
+        state.marketStale = Boolean(result.stale);
+        try {
+          const tickerQuery = new URLSearchParams({ symbol: coin.pair });
+          const ticker = await fetchWithTimeout(apiBase + '/api/v1/market/ticker?' + tickerQuery.toString(), 7000);
+          if (ticker?.ok && Number.isFinite(ticker.bid) && Number.isFinite(ticker.ask) && ticker.ask >= ticker.bid) {
+            state.quote = ticker;
+          } else {
+            state.quote = null;
+          }
+        } catch (_) {
+          state.quote = null;
+        }
+        if (token !== state.requestToken) return;
+        const quoteLine = document.getElementById('quote-line');
+        if (quoteLine) {
+          quoteLine.textContent = state.quote
+            ? 'Bid ' + fmtPrice(state.quote.bid, coin.decimals) + ' · Ask ' + fmtPrice(state.quote.ask, coin.decimals) + ' · Spread ' + fmtPrice(state.quote.spread, coin.decimals)
+            : 'Bid/Ask در دسترس نیست';
+        }
+        setStatus(state.marketStale ? ('داده قدیمی • ' + result.source) : ('داده واقعی • ' + result.source), !state.marketStale);
         updateDashboard();
+      } catch (error) {
+        if (token !== state.requestToken) return;
+        state.marketStale = true;
+        state.quote = null;
+        const quoteLine = document.getElementById('quote-line');
+        if (quoteLine) quoteLine.textContent = 'Bid/Ask در دسترس نیست';
+        setStatus('داده بازار در دسترس نیست • بدون قیمت‌سازی', false);
+        const summary = document.getElementById('pred-summary');
+        if (summary) summary.textContent = 'اتصال به سرویس داده برقرار نشد؛ قیمت یا تحلیل قبلی ممکن است قدیمی باشد.';
+        if (!state.candles.length) {
+          state.indicators = null;
+          document.getElementById('hero-price').textContent = '--';
+          document.getElementById('target-cur-price').textContent = '--';
+          drawChart();
+        }
+        console.warn('Market data unavailable:', error?.message || error);
       } finally {
         state.isFetching = false;
+        if (state.pendingRefresh) {
+          state.pendingRefresh = false;
+          loadData(false);
+        }
+      }
+    }
+
+    function subscribeMarketSocket() {
+      const socket = state.marketSocket;
+      if (!socket || socket.readyState !== WebSocket.OPEN || state.exchangeMode === 'sim') return;
+      const coin = getCoin();
+      socket.send(JSON.stringify({ type:'subscribe', symbol:coin.pair, interval:state.timeframe }));
+    }
+
+    function startMarketSocket() {
+      if (state.exchangeMode === 'sim' || !('WebSocket' in window)) return;
+      if (state.socketRetryTimer) clearTimeout(state.socketRetryTimer);
+      const apiBase = String(window.MARKET_API_BASE || '').replace(/\/$/, '');
+      const socketUrl = apiBase
+        ? apiBase.replace(/^http:/, 'ws:').replace(/^https:/, 'wss:') + '/ws/market'
+        : (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/market';
+      try {
+        const socket = new WebSocket(socketUrl);
+        state.marketSocket = socket;
+        socket.addEventListener('open', () => {
+          subscribeMarketSocket();
+          setStatus('اتصال WebSocket بازار برقرار شد', true);
+        });
+        socket.addEventListener('message', event => {
+          let message;
+          try { message = JSON.parse(event.data); } catch { return; }
+          if (message.type === 'stream-status') {
+            if (message.status !== 'connected') setStatus('WebSocket قطع شد؛ تلاش برای اتصال مجدد', false);
+            else setStatus('داده لحظه‌ای • Binance WebSocket', true);
+            return;
+          }
+          if (state.exchangeMode !== 'sim' && message.type === 'candle' && message.symbol === getCoin().pair && message.interval === state.timeframe && message.candle) {
+            const incoming = message.candle;
+            const last = state.candles[state.candles.length - 1];
+            if (last && last.time === incoming.time) state.candles[state.candles.length - 1] = { ...last, ...incoming };
+            else if (!last || incoming.time > last.time) state.candles.push(incoming);
+            if (state.candles.length > 120) state.candles.shift();
+            state.activeSource = message.source || 'Binance';
+            state.lastMarketUpdate = Date.now();
+            state.marketStale = false;
+            updateDashboard();
+            return;
+          }
+          if (state.exchangeMode !== 'sim' && message.type === 'ticker' && message.symbol === getCoin().pair) {
+            state.quote = message;
+            const q = document.getElementById('quote-line');
+            if (q) q.textContent = 'Bid ' + fmtPrice(message.bid) + ' · Ask ' + fmtPrice(message.ask) + ' · Spread ' + fmtPrice(message.spread);
+          }
+        });
+        socket.addEventListener('close', () => {
+          if (state.marketSocket === socket) state.marketSocket = null;
+          if (state.exchangeMode !== 'sim') {
+            state.socketRetryTimer = setTimeout(startMarketSocket, 3000);
+          }
+        });
+        socket.addEventListener('error', () => {
+          setStatus('WebSocket در دسترس نیست؛ REST فعال است', false);
+          try { socket.close(); } catch (_) {}
+        });
+      } catch (_) {
+        setStatus('WebSocket در دسترس نیست؛ REST فعال است', false);
+        state.socketRetryTimer = setTimeout(startMarketSocket, 5000);
       }
     }
 
@@ -1130,7 +1248,7 @@
       if (state.timerId) clearInterval(state.timerId);
       state.timerId = setInterval(() => {
         if (state.autoRefresh) loadData(true);
-      }, 1000);
+      }, 30000);
     }
 
     // ==================== INIT ====================
@@ -1143,16 +1261,26 @@
       const liveBadgeText = document.getElementById('live-badge-text');
       const canvas = document.getElementById('crypto-chart');
 
-      // 1. INSTANT ZERO-BLANK RENDER WITH REALISTIC SIMULATED DATA
-      state.candles = generateSimulatedCandles(getCoin(), state.timeframe);
+      // Never seed live mode with generated candles or placeholder prices.
       renderCoinBar();
-      setStatus('حالت زنده شبیه‌سازی‌شده', true);
-      updateDashboard();
+      setStatus('در انتظار داده واقعی از سرور...', false);
 
       // 2. Wire events
       exSelect.addEventListener('change', (e) => {
         state.exchangeMode = e.target.value;
         state.requestToken += 1;
+        if (state.exchangeMode !== 'sim') {
+          state.coinPrices = {};
+          resetMarketDisplay();
+          renderCoinBar();
+        }
+        if (state.exchangeMode === 'sim') {
+          if (state.marketSocket) state.marketSocket.close();
+        } else if (!state.marketSocket) {
+          startMarketSocket();
+        } else {
+          subscribeMarketSocket();
+        }
         loadData(false);
       });
 
@@ -1163,12 +1291,12 @@
         if (state.autoRefresh) {
           toggleBtn.textContent = 'توقف زنده';
           toggleBtn.className = 'px-4 py-2 rounded-full bg-[#cfff04] text-[#0b0d0e] text-xs font-extrabold hover:brightness-95 active:scale-95 transition-all cursor-pointer';
-          liveBadgeText.textContent = 'زنده • هر ۱ ثانیه';
+          liveBadgeText.textContent = 'WebSocket • داده لحظه‌ای + REST پشتیبان';
           liveDot.className = 'w-2 h-2 rounded-full bg-[#cfff04] pulse-lime';
           liveDotM.className = 'w-2 h-2 rounded-full bg-[#cfff04] pulse-lime';
           loadData(true);
         } else {
-          toggleBtn.textContent = 'شروع زنده';
+          toggleBtn.textContent = 'شروع به‌روزرسانی';
           toggleBtn.className = 'px-4 py-2 rounded-full bg-[#2c1517] border border-[#ff4d4f]/50 text-[#ff4d4f] text-xs font-extrabold hover:brightness-110 active:scale-95 transition-all cursor-pointer';
           liveBadgeText.textContent = 'متوقف‌شده';
           liveDot.className = 'w-2 h-2 rounded-full bg-[#ff4d4f]';
@@ -1186,8 +1314,8 @@
               active ? 'bg-[#cfff04] text-[#0b0d0e]' : 'text-[#8b9498] hover:text-white'
             }`;
           });
-          state.candles = generateSimulatedCandles(getCoin(), state.timeframe);
-          updateDashboard();
+          resetMarketDisplay();
+          subscribeMarketSocket();
           loadData(false);
         });
       });
@@ -1204,8 +1332,9 @@
 
       window.addEventListener('resize', drawChart);
 
-      // 3. Kick off non-blocking background fetch + 1-second live loop
+      // 3. Bootstrap with REST, then consume live WebSocket updates
       loadData(false);
+      startMarketSocket();
       startAutoRefresh();
     });
   </script>

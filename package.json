@@ -1,0 +1,17 @@
+{
+  "name": "public-market-terminal",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Market Terminal backend foundation; paper trading only.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  }
+}
