@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "public-market-terminal-preview",
+  "name": "dotone-market-terminal",
   "main": "src/worker.mjs",
   "compatibility_date": "2026-12-01",
   "assets": {
