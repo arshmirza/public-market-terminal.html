@@ -1149,6 +1149,7 @@
         } catch (_) {
           state.quote = null;
         }
+        if (token !== state.requestToken) return;
         const quoteLine = document.getElementById('quote-line');
         if (quoteLine) {
           quoteLine.textContent = state.quote
