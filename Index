@@ -452,7 +452,9 @@
       timerId: null,
       isFetching: false,
       pendingRefresh: false,
-      requestToken: 0
+      requestToken: 0,
+      marketSocket: null,
+      socketRetryTimer: null
     };
 
 
@@ -1179,11 +1181,74 @@
       }
     }
 
+    function subscribeMarketSocket() {
+      const socket = state.marketSocket;
+      if (!socket || socket.readyState !== WebSocket.OPEN || state.exchangeMode === 'sim') return;
+      const coin = getCoin();
+      socket.send(JSON.stringify({ type:'subscribe', symbol:coin.pair, interval:state.timeframe }));
+    }
+
+    function startMarketSocket() {
+      if (state.exchangeMode === 'sim' || !('WebSocket' in window)) return;
+      if (state.socketRetryTimer) clearTimeout(state.socketRetryTimer);
+      const apiBase = String(window.MARKET_API_BASE || '').replace(/\/$/, '');
+      const socketUrl = apiBase
+        ? apiBase.replace(/^http:/, 'ws:').replace(/^https:/, 'wss:') + '/ws/market'
+        : (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/market';
+      try {
+        const socket = new WebSocket(socketUrl);
+        state.marketSocket = socket;
+        socket.addEventListener('open', () => {
+          subscribeMarketSocket();
+          setStatus('اتصال WebSocket بازار برقرار شد', true);
+        });
+        socket.addEventListener('message', event => {
+          let message;
+          try { message = JSON.parse(event.data); } catch { return; }
+          if (message.type === 'stream-status') {
+            if (message.status !== 'connected') setStatus('WebSocket قطع شد؛ تلاش برای اتصال مجدد', false);
+            else setStatus('داده لحظه‌ای • Binance WebSocket', true);
+            return;
+          }
+          if (message.type === 'candle' && message.symbol === getCoin().pair && message.interval === state.timeframe && message.candle) {
+            const incoming = message.candle;
+            const last = state.candles[state.candles.length - 1];
+            if (last && last.time === incoming.time) state.candles[state.candles.length - 1] = { ...last, ...incoming };
+            else if (!last || incoming.time > last.time) state.candles.push(incoming);
+            if (state.candles.length > 120) state.candles.shift();
+            state.activeSource = message.source || 'Binance';
+            state.lastMarketUpdate = Date.now();
+            state.marketStale = false;
+            updateDashboard();
+            return;
+          }
+          if (message.type === 'ticker' && message.symbol === getCoin().pair) {
+            state.quote = message;
+            const q = document.getElementById('quote-line');
+            if (q) q.textContent = 'Bid ' + fmtPrice(message.bid) + ' · Ask ' + fmtPrice(message.ask) + ' · Spread ' + fmtPrice(message.spread);
+          }
+        });
+        socket.addEventListener('close', () => {
+          if (state.marketSocket === socket) state.marketSocket = null;
+          if (state.exchangeMode !== 'sim') {
+            state.socketRetryTimer = setTimeout(startMarketSocket, 3000);
+          }
+        });
+        socket.addEventListener('error', () => {
+          setStatus('WebSocket در دسترس نیست؛ REST فعال است', false);
+          try { socket.close(); } catch (_) {}
+        });
+      } catch (_) {
+        setStatus('WebSocket در دسترس نیست؛ REST فعال است', false);
+        state.socketRetryTimer = setTimeout(startMarketSocket, 5000);
+      }
+    }
+
     function startAutoRefresh() {
       if (state.timerId) clearInterval(state.timerId);
       state.timerId = setInterval(() => {
         if (state.autoRefresh) loadData(true);
-      }, 5000);
+      }, 30000);
     }
 
     // ==================== INIT ====================
@@ -1219,7 +1284,7 @@
         if (state.autoRefresh) {
           toggleBtn.textContent = 'توقف زنده';
           toggleBtn.className = 'px-4 py-2 rounded-full bg-[#cfff04] text-[#0b0d0e] text-xs font-extrabold hover:brightness-95 active:scale-95 transition-all cursor-pointer';
-          liveBadgeText.textContent = 'REST • نوسازی هر ۵ ثانیه';
+          liveBadgeText.textContent = 'WebSocket • داده لحظه‌ای + REST پشتیبان';
           liveDot.className = 'w-2 h-2 rounded-full bg-[#cfff04] pulse-lime';
           liveDotM.className = 'w-2 h-2 rounded-full bg-[#cfff04] pulse-lime';
           loadData(true);
@@ -1243,6 +1308,7 @@
             }`;
           });
           resetMarketDisplay();
+          subscribeMarketSocket();
           loadData(false);
         });
       });
